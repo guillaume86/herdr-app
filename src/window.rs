@@ -2669,6 +2669,11 @@ impl AppWindow {
         if looking {
             return;
         }
+        // Outside the window too: the Dock icon bounces (macOS), the taskbar
+        // button stays orange until Herdr is focused (Windows).
+        if alert == model::Alert::Blocked && self.person.dock_bounce && !window.is_window_active() {
+            window.request_attention();
+        }
         let rec = self.live.get(addr);
         let app = self.model.agents.get(addr).and_then(|a| a.app.clone());
         let name = rec

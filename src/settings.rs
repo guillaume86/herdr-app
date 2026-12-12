@@ -372,6 +372,10 @@ pub struct Person {
     pub sounds: Sounds,
     #[serde(skip_serializing_if = "NotificationDelivery::is_in_app")]
     pub notifications: NotificationDelivery,
+    /// Ask for attention outside the window (window.rs `alert`) when an agent
+    /// needs the person while Herdr is in the background.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub dock_bounce: bool,
     /// The herdr-core to use, when it isn't where Herdr looks (core_bin.rs).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub core: Option<String>,
@@ -489,6 +493,7 @@ impl Default for Person {
             zoom: 1.0,
             sounds: Sounds::default(),
             notifications: NotificationDelivery::default(),
+            dock_bounce: false,
             core: None,
             wsl: None,
             font: None,
@@ -1359,7 +1364,7 @@ mod tests {
     /// settings.json key.
     #[test]
     fn the_guide_explains_every_setting() {
-        let all = Person { core: Some(String::new()), wsl: Some(String::new()), font: Some(String::new()), font_size: Some(1.0), font_weight: Some(400), font_weight_bold: Some(700), ui_font: Some(String::new()), telemetry: false, clipboard_write: false, copy_on_select: false, appearance: Appearance::Light, updates: UpdateMode::Off, notifications: NotificationDelivery::System, theme: Some(crate::layout::ThemeChoice::One(String::new())), colors: [("text".into(), String::new())].into(), layouts: serde_json::json!({"example":{"compact":true}}), ..Person::default() };
+        let all = Person { core: Some(String::new()), wsl: Some(String::new()), font: Some(String::new()), font_size: Some(1.0), font_weight: Some(400), font_weight_bold: Some(700), ui_font: Some(String::new()), telemetry: false, clipboard_write: false, copy_on_select: false, appearance: Appearance::Light, updates: UpdateMode::Off, notifications: NotificationDelivery::System, dock_bounce: true, theme: Some(crate::layout::ThemeChoice::One(String::new())), colors: [("text".into(), String::new())].into(), layouts: serde_json::json!({"example":{"compact":true}}), ..Person::default() };
         let keys: Vec<String> = serde_json::to_value(&all).unwrap().as_object().unwrap().keys().cloned().collect();
         let guide = include_str!("../defaults/AGENTS.md");
         let section = guide.split("## The person").nth(1).and_then(|s| s.split("\n## ").next()).unwrap_or_default();
@@ -1378,6 +1383,16 @@ mod tests {
         let system = parse_person(r#"{"notifications":"system"}"#).unwrap();
         assert_eq!(system.notifications, NotificationDelivery::System);
         assert_eq!(serde_json::to_value(system).unwrap()["notifications"], "system");
+    }
+
+    #[test]
+    fn dock_bounce_is_off_until_asked_for() {
+        let default = parse_person("{}").unwrap();
+        assert!(!default.dock_bounce);
+        assert_eq!(serde_json::to_value(default).unwrap().get("dock_bounce"), None);
+        let on = parse_person(r#"{"dock_bounce":true}"#).unwrap();
+        assert!(on.dock_bounce);
+        assert_eq!(serde_json::to_value(on).unwrap()["dock_bounce"], true);
     }
 
     #[test]

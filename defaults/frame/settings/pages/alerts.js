@@ -8,6 +8,22 @@ export const alertsPage = {
     const sounds = this.person.sounds ?? {};
     const on = sounds.enabled !== false;
     const file = (f) => (f ? div().font_family(MONO).child(f.split(/[\\/]/).pop()) : "Herdr's sound");
+    const platform = window()?.platform;
+    // Where the system has a way to ask for attention that outlasts a notification.
+    const attention = platform === "macos" || platform === "windows"
+      ? [this.row(
+          t,
+          platform === "macos" ? "Bounce the Dock icon" : "Highlight the taskbar button",
+          platform === "macos"
+            ? "When an agent needs you while Herdr is in the background."
+            : "When an agent needs you while Herdr is in the background. It stays orange until you switch to Herdr.",
+          this.toggle(t, "st-dock_bounce", this.person.dock_bounce === true, (_e, cx) => this.change((p) => {
+            if (p.dock_bounce) delete p.dock_bounce;
+            else p.dock_bounce = true;
+          }, cx, "dock_bounce")),
+          "dock_bounce",
+        )]
+      : [];
     return v_flex().w_full().gap(26)
       .child(this.group(t, "Sounds", [
         this.row(
@@ -36,11 +52,12 @@ export const alertsPage = {
         this.row(
           t,
           "Send a test notification",
-          window()?.platform === "macos"
+          platform === "macos"
             ? "macOS may ask for permission the first time."
             : "See how a notification shows outside Herdr.",
           this.button(t, "st-test-notification", "Send", () => run("app.test_notification")),
         ),
+        ...attention,
       ]));
   },
 };

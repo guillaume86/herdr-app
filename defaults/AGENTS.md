@@ -960,6 +960,10 @@ What's about the user, never a look:
   including the Play buttons in Settings > Alerts.
 - `notifications`: `"in_app"` (default) shows app and agent notifications as
   toasts. `"system"` sends them to the OS. Change this live in Settings > Alerts.
+- `dock_bounce`: `true` bounces the Dock icon (macOS), or turns the taskbar
+  button orange until the person switches to Herdr (Windows), when an agent
+  needs the person while Herdr is in the background. Off by default; also in
+  Settings > Alerts.
 - `core`: the herdr-core binary to use, when it isn't where Herdr looks
   (PATH, the login shell's PATH, `~/.local/bin`, Homebrew, mise, Nix,
   cargo). Read at start.
